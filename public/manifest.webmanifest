@@ -1,0 +1,12 @@
+{
+  "name": "Mi pequeño universo 2027",
+  "short_name": "Mi universo",
+  "description": "Tu espacio bonito para organizar el día, tus metas y recuerdos.",
+  "lang": "es",
+  "start_url": "/index/index.html",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f7fbff",
+  "theme_color": "#dff2ff",
+  "icons": [{"src":"/icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]
+}
