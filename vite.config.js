@@ -1,2 +1,2 @@
 import { defineConfig } from 'vite';
-export default defineConfig({ root: '.', server: { open: '/index/index.html' }, build: { rollupOptions: { input: 'index/index.html' } } });
+export default defineConfig({ root: '.', server: { open: 'index.html' }, build: { rollupOptions: { input: 'index.html' } } });
