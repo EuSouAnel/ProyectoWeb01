@@ -1,0 +1,1 @@
+export function monthGrid(date){const first=new Date(date.getFullYear(),date.getMonth(),1);const start=(first.getDay()+6)%7;const count=new Date(date.getFullYear(),date.getMonth()+1,0).getDate();return [...Array(start).fill(null),...Array.from({length:count},(_,i)=>i+1)]}
