@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#dff2ff"><link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/icon.svg" type="image/svg+xml">
+<title>Mi pequeño universo · 2027</title><link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+<div class="app-shell">
+  <aside class="sidebar">
+    <a class="brand" href="#hoy"><span class="brand-icon">✦</span><span>mi pequeño<br><b>universo</b><small>2027 · tu espacio bonito</small></span></a>
+    <div class="nav-caption">MI ORGANIZACIÓN</div>
+    <nav id="side-nav">
+      <a href="#hoy" data-page="hoy" class="active">☀️ <span>Mi día</span></a>
+      <a href="#calendario" data-page="calendario">🗓️ <span>Calendario</span></a>
+      <a href="#tareas" data-page="tareas">☑️ <span>Tareas</span></a>
+      <a href="#notas" data-page="notas">📝 <span>Notas</span></a>
+      <a href="#diario" data-page="diario">💌 <span>Diario</span></a>
+      <a href="#habitos" data-page="habitos">🌱 <span>Hábitos</span></a>
+      <a href="#metas" data-page="metas">🎯 <span>Metas</span></a>
+      <a href="#recuerdos" data-page="recuerdos">📸 <span>Recuerdos</span></a>
+      <a href="#universidad" data-page="universidad">🎓 <span>Mi universidad</span></a>
+      <a href="#estadisticas" data-page="estadisticas">📊 <span>Mi progreso</span></a>
+    </nav>
+    <div class="sidebar-note"><span>☁️ Un recordatorio</span><p>No necesitas hacerlo todo perfectamente; necesitas avanzar a tu propio ritmo.</p></div>
+    <div class="profile"><div class="avatar">💙</div><div><b>Mi espacio</b><small>Agenda personal</small></div><span class="dots">•••</span></div>
+  </aside>
+  <main class="main">
+    <header class="topbar"><div><span class="eyebrow">TU RINCÓN PARA ORGANIZARTE</span><h1 id="top-title">Mi día <span>☀️</span></h1></div><div class="top-actions"><button class="icon-btn" id="backup-export" title="Exportar copia">⇩</button><label class="icon-btn" title="Importar copia">⇧<input type="file" id="backup-import" accept="application/json" hidden></label><div class="date-chip" id="today-label"></div></div></header>
+    <section id="view" class="view"></section>
+    <footer>Hecho con cariño para acompañarte durante 2027 <span>♡</span></footer>
+  </main>
+</div>
+<nav class="mobile-nav" id="mobile-nav"><a href="#hoy" data-page="hoy">☀️<small>Hoy</small></a><a href="#calendario" data-page="calendario">🗓️<small>Agenda</small></a><a href="#tareas" data-page="tareas">☑️<small>Tareas</small></a><a href="#diario" data-page="diario">💌<small>Diario</small></a><a href="#habitos" data-page="habitos">🌱<small>Hábitos</small></a><a href="#universidad" data-page="universidad">🎓<small>U</small></a><a href="#estadisticas" data-page="estadisticas">📊<small>Progreso</small></a></nav>
+<div class="toast" id="toast" role="status"></div>
+<dialog id="entry-dialog"><form method="dialog" id="entry-form"><div class="dialog-head"><div><span class="eyebrow">UN ESPACIO PARA TI</span><h2 id="dialog-title">Nuevo registro</h2></div><button class="icon-btn" value="cancel" aria-label="Cerrar">×</button></div><div id="dialog-fields"></div><div class="dialog-actions"><button class="btn ghost" value="cancel">Cancelar</button><button class="btn primary" id="save-entry" value="default">Guardar ✨</button></div></form></dialog>
+<script type="module" src="../js/app.js"></script>
+</body></html>
