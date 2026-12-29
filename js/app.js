@@ -1,11 +1,17 @@
-import {load,save,today,uid} from './store.js';
+import {load,save,today,uid,setUserId,migrateLegacyData} from './store.js';
+import {registerUser,loginUser,logoutUser,getCurrentSession} from './services/auth.js';
 import {addTask,toggleTask,removeTask} from './modules/tasks.js';
 import {addDiary} from './modules/diary.js';
 import {defaults,getHabit,setHabit} from './modules/habits.js';
 import {monthGrid} from './modules/calendar.js';
 import {compressImage} from './modules/media.js';
 import {percentage} from './modules/analytics.js';
-let data=load(), page=location.hash.slice(1)||'hoy', month=new Date();
+let data, page=location.hash.slice(1)||'hoy', month=new Date();
+
+async function initializePlanner(user) {
+  setUserId(user.id);
+  migrateLegacyData();
+  data = load();
 if(data.pensumVersion!==2){data.courseStatus={};data.pensumVersion=2;save(data);}
 const $=s=>document.querySelector(s), view=$('#view'), dialog=$('#entry-dialog'), fields=$('#dialog-fields');
 dialog.addEventListener('click',e=>{const cancel=e.target.closest('[data-dialog-close],button[value="cancel"]');if(cancel){e.preventDefault();e.stopPropagation();dialog.close()}});
@@ -122,5 +128,124 @@ document.addEventListener('change',e=>{if(e.target.matches('[data-rich-select]')
 $('#backup-export').addEventListener('click',()=>{let blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=`mi-universo-respaldo-${today()}.json`;a.click();URL.revokeObjectURL(url);toast('Copia descargada ✨')});
 $('#backup-import').addEventListener('change',async e=>{let f=e.target.files[0];if(!f)return;try{let incoming=JSON.parse(await f.text());if(!['tasks','notes','diary','habits','goals','photos'].every(k=>k in incoming))throw Error();data={...incoming,universitySchedule:incoming.universitySchedule||[],courseStatus:incoming.courseStatus||{}};persist();render();toast('Copia restaurada 💙')}catch{toast('No pude leer ese respaldo')}e.target.value=''});
 window.addEventListener('hashchange',()=>{page=location.hash.slice(1)||'hoy';render()});render();
+}
+
+
+
+// --- Acceso y cuentas ---
+const authScreen = document.querySelector('#auth-screen');
+const appShell = document.querySelector('#app-shell');
+const mobileNav = document.querySelector('#mobile-nav');
+const authForm = document.querySelector('#auth-form');
+const authMessage = document.querySelector('#auth-message');
+const authSubmit = document.querySelector('#auth-submit');
+const registerNameField = document.querySelector('#register-name-field');
+const authName = document.querySelector('#auth-name');
+const authEmail = document.querySelector('#auth-email');
+const authPassword = document.querySelector('#auth-password');
+const loginTab = document.querySelector('#show-login');
+const registerTab = document.querySelector('#show-register');
+let authMode = 'login';
+let plannerStarted = false;
+
+function setAuthMode(mode) {
+  authMode = mode;
+  const registering = mode === 'register';
+  registerNameField.hidden = !registering;
+  authName.required = registering;
+  authSubmit.textContent = registering ? 'Crear mi cuenta ✨' : 'Iniciar sesión ✨';
+  loginTab.classList.toggle('active', !registering);
+  registerTab.classList.toggle('active', registering);
+  authMessage.textContent = '';
+}
+
+loginTab.addEventListener('click', () => setAuthMode('login'));
+registerTab.addEventListener('click', () => setAuthMode('register'));
+
+async function enterPlanner(session) {
+  if (!session?.user) return;
+  if (plannerStarted) return;
+  plannerStarted = true;
+  try {
+    await initializePlanner(session.user);
+    authScreen.hidden = true;
+    appShell.hidden = false;
+    if (mobileNav) mobileNav.hidden = false;
+    const profileName = session.user.user_metadata?.display_name || session.user.email || 'Mi espacio';
+    const profile = appShell.querySelector('.profile b');
+    if (profile) profile.textContent = profileName;
+    const actions = appShell.querySelector('.top-actions');
+    if (actions && !document.querySelector('#logout-button')) {
+      const logout = document.createElement('button');
+      logout.type = 'button';
+      logout.id = 'logout-button';
+      logout.className = 'icon-btn';
+      logout.title = 'Cerrar sesión';
+      logout.setAttribute('aria-label', 'Cerrar sesión');
+      logout.textContent = '↪';
+      logout.addEventListener('click', async () => {
+        logout.disabled = true;
+        try {
+          await logoutUser();
+          location.hash = '#hoy';
+          location.reload();
+        } catch (error) {
+          logout.disabled = false;
+          alert(error.message || 'No se pudo cerrar la sesión.');
+        }
+      });
+      actions.append(logout);
+    }
+  } catch (error) {
+    plannerStarted = false;
+    authMessage.textContent = error.message || 'No se pudo abrir tu agenda.';
+    authScreen.hidden = false;
+    appShell.hidden = true;
+    if (mobileNav) mobileNav.hidden = true;
+  }
+}
+
+authForm.addEventListener('submit', async (event) => {
+  event.preventDefault();
+  authSubmit.disabled = true;
+  authMessage.textContent = 'Un momento, estamos preparando tu espacio…';
+  try {
+    if (authMode === 'register') {
+      const { data, error } = await registerUser(authEmail.value.trim(), authPassword.value, authName.value.trim());
+      if (error) throw error;
+      if (data.session) {
+        await enterPlanner(data.session);
+      } else {
+        authMessage.textContent = '¡Tu cuenta fue creada! Revisa tu correo y confirma la dirección para poder iniciar sesión. 💙';
+      }
+    } else {
+      const { data, error } = await loginUser(authEmail.value.trim(), authPassword.value);
+      if (error) throw error;
+      await enterPlanner(data.session);
+    }
+  } catch (error) {
+    authMessage.textContent = error.message || 'No se pudo completar la operación.';
+  } finally {
+    authSubmit.disabled = false;
+  }
+});
+
+(async function checkExistingSession() {
+  try {
+    const session = await getCurrentSession();
+    if (session) {
+      await enterPlanner(session);
+    } else {
+      authScreen.hidden = false;
+      appShell.hidden = true;
+      if (mobileNav) mobileNav.hidden = true;
+    }
+  } catch (error) {
+    authScreen.hidden = false;
+    appShell.hidden = true;
+    if (mobileNav) mobileNav.hidden = true;
+    authMessage.textContent = error.message || 'No se pudo comprobar tu sesión.';
+  }
+})();
 
 if (import.meta.env.PROD && 'serviceWorker' in navigator) { window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {})); }
